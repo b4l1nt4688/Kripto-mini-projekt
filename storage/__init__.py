@@ -1,0 +1,1 @@
+# Storage csomag inicializálása

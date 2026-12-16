@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PassKey Auth – WebAuthn Level 3 & FIDO2</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/crypto_theme.css') }}">
+</head>
+<body>
+
+    <aside class="sidebar">
+        <div class="brand">
+            <div class="brand-icon">0xPK</div>
+            <div class="brand-text">
+                <h2>PassKey Auth</h2>
+                <span>FIDO2 / WebAuthn L3</span>
+            </div>
+        </div>
+
+        <ul class="nav-menu">
+            <li class="nav-item active" data-target="view-register">
+                <span>🔑</span> 1. PassKey Regisztráció
+            </li>
+            <li class="nav-item" data-target="view-login">
+                <span>🛡️</span> 2. Jelszó Nélküli Belépés
+            </li>
+            <li class="nav-item" data-target="view-attacks">
+                <span>⚔️</span> 3. Támadás Szimulátor
+            </li>
+            <li class="nav-item" data-target="view-db">
+                <span>🗄️</span> 4. Szerver Nyilvános Kulcstár
+            </li>
+        </ul>
+    </aside>
+
+    <main class="main-content">
+        <div class="top-bar">
+            <div>
+                <h1 style="font-size: 1.35rem;">Jelszó Nélküli, Adathalászat-Ellenálló Hitelesítés</h1>
+                <span style="font-size: 0.85rem; color: var(--text-muted);">RP_ID: {{ rp_id }} | ORIGIN: {{ origin }}</span>
+            </div>
+            <div class="status-pill">● ORIGIN-BOUND CRYPTO</div>
+        </div>
+
+        <!-- 1. MENÜPONT: REGISZTRÁCIÓ -->
+        <section id="view-register" class="view-section active">
+            <div class="card">
+                <h3>1. PassKey Kulcspár Generálása és Regisztráció</h3>
+                <p class="desc">
+                    A felhasználó eszköze generál egy nyilvános és egy titkos kulcsból álló kulcspárt. A titkos kulcs az eszközön marad, a szerver pedig kizárólag a nyilvános kulcsot menti el.
+                </p>
+                <label>FELHASZNÁLÓNÉV:</label>
+                <input type="text" id="reg-username" value="diak01">
+                <button class="btn btn-cyan" onclick="handleRegister()">⚡ PassKey Létrehozása</button>
+            </div>
+        </section>
+
+        <!-- 2. MENÜPONT: BELÉPÉS -->
+        <section id="view-login" class="view-section">
+            <div class="card">
+                <h3>2. Challenge-Response Hitelesítés</h3>
+                <p class="desc">
+                    A szerver egy egyszer használatos, véletlenszerű kihívást (challenge) küld, amelyet az eszköz a titkos kulccsal digitálisan aláír. A szerver a nyilvános kulccsal ellenőrzi az aláírást.
+                </p>
+                <label>FELHASZNÁLÓNÉV (ÜRESEN HAGYVA: DISCOVERABLE CREDENTIAL):</label>
+                <input type="text" id="login-username" value="diak01">
+                <button class="btn btn-green" onclick="handleLogin()">🔓 Bejelentkezés PassKey-jel</button>
+            </div>
+        </section>
+
+        <!-- 3. MENÜPONT: TÁMADÁS SZIMULÁTOR -->
+        <section id="view-attacks" class="view-section">
+            <div class="card">
+                <h3>3. Biztonsági Tulajdonságok és Támadások Tesztelése</h3>
+                <p class="desc">
+                    Teszteld egy sikeres belépés után, hogyan védi a rendszert az eredethez kötött hitelesítés (Origin-binding) és az egyszer használatos CSPRNG kihívás.
+                </p>
+                <div style="display: flex; gap: 16px; flex-wrap: wrap;">
+                    <button class="btn btn-red" onclick="runAttackTest('phishing')">🎣 Adathalász (Phishing) Támadás</button>
+                    <button class="btn btn-red" onclick="runAttackTest('replay')">🔁 Visszajátszásos (Replay) Támadás</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- 4. MENÜPONT: NYILVÁNOS KULCSTÁR -->
+        <section id="view-db" class="view-section">
+            <div class="card">
+                <h3>4. Szerveren Tárolt Adatok (Adatlopás Elleni Védelem)</h3>
+                <p class="desc">
+                    A szerver nem tárol jelszavakat vagy jelszó-hash-eket. Adatbázis-szivárgás esetén a támadó csak a nyilvános kulcsokat látja, amelyekkel nem tud hitelesíteni.
+                </p>
+                <button class="btn btn-cyan" onclick="inspectServerDatabase()">🔄 Kulcstár Lekérdezése</button>
+                <pre id="db-output" style="margin-top: 16px; background: #04070d; padding: 14px; border-radius: 8px; font-family: var(--font-mono); font-size: 0.82rem; color: #38bdf8; overflow-x: auto;">Kattints a lekérdezésre...</pre>
+            </div>
+        </section>
+
+        <!-- ÉLŐ KRIPTOGRÁFIAI NAPLÓ -->
+        <div class="terminal-window">
+            <div class="terminal-header">
+                <span>root@passkey-auth:~/webauthn-l3# tail -f crypto.log</span>
+                <span style="cursor: pointer; color: var(--accent-cyan);" onclick="document.getElementById('crypto-terminal').textContent=''">[Törlés]</span>
+            </div>
+            <div class="terminal-body" id="crypto-terminal">Rendszer készen áll. Válassz egy menüpontot...</div>
+        </div>
+    </main>
+
+    <script src="{{ url_for('static', filename='js/navigation.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/webauthn_client.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/security_tests.js') }}"></script>
+</body>
+</html>
